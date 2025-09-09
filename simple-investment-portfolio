@@ -1,0 +1,83 @@
+class Investimento:
+    def __init__(self, nome: str, valor: float, rendimento_mensal: float):
+        self.nome = nome
+        self.valor = valor
+        self.rendimento_mensal = rendimento_mensal
+
+    def simular_rendimento(self, meses: int) -> float:
+        """Calcula o valor futuro do investimento após um número de meses."""
+        return self.valor * ((1 + self.rendimento_mensal / 100) ** meses)
+
+class Carteira:
+    def __init__(self):
+        self.investimentos = []
+
+    def adicionar_investimento(self, investimento: Investimento):
+        self.investimentos.append(investimento)
+
+    def mostrar_carteira(self):
+        """Exibe a lista de todos os investimentos na carteira."""
+        print("\n--- Carteira de Investimentos ---")
+        if not self.investimentos:
+            print("Nenhum investimento na carteira.")
+            return
+
+        for i, inv in enumerate(self.investimentos):
+            print(f"{i+1}. {inv.nome} - R$ {inv.valor:.2f} - Rendimento mensal: {inv.rendimento_mensal}%")
+
+    def simular_todos(self, meses: int):
+        """Simula o rendimento de todos os investimentos para um período."""
+        print(f"\nSimulação de rendimento em {meses} meses:")
+        if not self.investimentos:
+            print("Não há investimentos para simular.")
+            return
+
+        for inv in self.investimentos:
+            final = inv.simular_rendimento(meses)
+            print(f"{inv.nome}: de R$ {inv.valor:.2f} para R$ {final:.2f}")
+
+def obter_numero_validado(mensagem: str, tipo_numero: type) -> float:
+    """Função para obter uma entrada numérica do usuário com validação."""
+    while True:
+        try:
+            valor = tipo_numero(input(mensagem))
+            if valor <= 0 and tipo_numero is float:
+                print("Por favor, insira um valor positivo.")
+                continue
+            return valor
+        except ValueError:
+            print("Entrada inválida. Por favor, digite um número.")
+
+def adicionar_investimento_interativo(carteira: Carteira):
+    """Função para adicionar um investimento com interação do usuário."""
+    nome = input("Nome do investimento: ")
+    valor = obter_numero_validado("Valor investido (R$): ", float)
+    rendimento = obter_numero_validado("Rendimento mensal (%): ", float)
+    investimento = Investimento(nome, valor, rendimento)
+    carteira.adicionar_investimento(investimento)
+    print("Investimento adicionado com sucesso!")
+
+def main():
+    carteira = Carteira()
+    while True:
+        print("\n1 - Adicionar investimento")
+        print("2 - Ver carteira")
+        print("3 - Simular rendimentos")
+        print("4 - Sair")
+        opcao = input("Escolha uma opção: ")
+
+        if opcao == "1":
+            adicionar_investimento_interativo(carteira)
+        elif opcao == "2":
+            carteira.mostrar_carteira()
+        elif opcao == "3":
+            meses = obter_numero_validado("Simular para quantos meses? ", int)
+            carteira.simular_todos(meses)
+        elif opcao == "4":
+            print("Saindo...")
+            break
+        else:
+            print("Opção inválida.")
+
+if __name__ == "__main__":
+    main()
